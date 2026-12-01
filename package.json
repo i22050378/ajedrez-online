@@ -1,0 +1,18 @@
+{
+  "name": "ajedrez-online",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Ajedrez en línea para dos jugadores usando WebSocket",
+  "main": "servidor/server.js",
+  "scripts": {
+    "start": "node servidor/server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  },
+  "license": "MIT"
+}

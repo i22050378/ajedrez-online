@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ajedrez en línea</title>
+  <meta name="description" content="Ajedrez para dos jugadores en tiempo real, de una computadora a otra, usando WebSocket.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%231E3F73'/%3E%3Crect x='8' y='8' width='24' height='24' fill='%23E9EDF2'/%3E%3Crect x='32' y='32' width='24' height='24' fill='%23E9EDF2'/%3E%3Crect x='32' y='8' width='24' height='24' fill='%235677B0'/%3E%3Crect x='8' y='32' width='24' height='24' fill='%235677B0'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;800&family=Atkinson+Hyperlegible+Mono:wght@500&display=swap">
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <header class="barra">
+    <p class="marca">Ajedrez en línea</p>
+    <p class="conexion" id="conexion" role="status">
+      <span class="punto ambar"></span>
+      <span id="conexion-texto">Conectando…</span>
+    </p>
+  </header>
+
+  <main>
+    <!-- Pantalla de inicio: crear una partida o entrar con un código -->
+    <section class="inicio" id="pantalla-inicio" hidden>
+      <div class="inicio-contenido">
+        <h1>Juega ajedrez con alguien en otra computadora</h1>
+        <p class="intro">Crea una partida y mándale el enlace a tu rival. Cada jugada llega a su pantalla al instante.</p>
+
+        <p class="invitacion" id="invitacion" hidden>Te invitaron a la partida <span class="codigo" id="invitacion-codigo"></span>. Escribe tu nombre y entra.</p>
+
+        <div class="campo">
+          <label for="nombre">Tu nombre</label>
+          <input id="nombre" type="text" maxlength="20" autocomplete="nickname" placeholder="Ej. Ana">
+        </div>
+
+        <div class="formularios" id="formularios">
+          <form class="form-crear" id="form-crear">
+            <fieldset class="colores">
+              <legend>Quiero jugar con</legend>
+              <label><input type="radio" name="color" value="w" checked> Blancas</label>
+              <label><input type="radio" name="color" value="b"> Negras</label>
+              <label><input type="radio" name="color" value="azar"> Al azar</label>
+            </fieldset>
+            <button type="submit" class="boton primario" id="boton-crear" disabled>Crear partida</button>
+          </form>
+
+          <form class="form-unirse" id="form-unirse">
+            <label for="codigo">¿Te pasaron un código?</label>
+            <div class="fila">
+              <input id="codigo" class="codigo" type="text" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="K7Q2XH">
+              <button type="submit" class="boton" id="boton-unirse" disabled>Entrar</button>
+            </div>
+          </form>
+        </div>
+
+        <p class="error" id="error-inicio" role="alert" hidden></p>
+        <p class="nota" id="nota-conexion" hidden></p>
+        <p class="volver" id="volver" hidden>
+          <button type="button" class="enlace" id="boton-volver">Volver a tu partida <span class="codigo" id="volver-codigo"></span></button>
+        </p>
+      </div>
+
+      <div class="inicio-tablero" aria-hidden="true">
+        <div class="marco">
+          <div class="tablero" id="tablero-muestra"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pantalla de la partida -->
+    <section class="sala" id="pantalla-sala" hidden>
+      <div class="columna-tablero">
+        <div class="jugador" id="jugador-arriba">
+          <span class="ficha"></span>
+          <span class="nombre"></span>
+          <span class="color"></span>
+          <span class="senal-caja"><span class="senal-punto punto"></span><span class="senal"></span></span>
+        </div>
+
+        <div class="marco">
+          <div class="tablero" id="tablero" role="group" aria-label="Tablero de ajedrez"></div>
+
+          <div class="cubierta" id="cubierta" hidden>
+            <div class="cubierta-tarjeta" role="status">
+              <p class="cubierta-titulo" id="cubierta-titulo"></p>
+              <p class="cubierta-detalle" id="cubierta-detalle"></p>
+              <button type="button" class="boton" id="cubierta-boton" hidden></button>
+            </div>
+          </div>
+
+          <div class="coronacion" id="coronacion" hidden>
+            <div class="coronacion-tarjeta" role="dialog" aria-label="Elige la pieza para coronar">
+              <p>Elige la pieza para coronar</p>
+              <div class="opciones-coronacion" id="opciones-coronacion"></div>
+              <button type="button" class="enlace" id="cancelar-coronacion">Cancelar</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="jugador" id="jugador-abajo">
+          <span class="ficha"></span>
+          <span class="nombre"></span>
+          <span class="color"></span>
+          <span class="senal-caja"><span class="senal-punto punto"></span><span class="senal"></span></span>
+        </div>
+      </div>
+
+      <aside class="panel">
+        <div class="sala-encabezado">
+          <p>Partida <span class="codigo" id="codigo-sala"></span></p>
+          <button type="button" class="boton chico" id="boton-copiar">Copiar enlace</button>
+        </div>
+
+        <div class="estado-partida" id="estado-partida" aria-live="polite">
+          <p class="estado-titulo" id="estado-titulo"></p>
+          <p class="estado-detalle" id="estado-detalle"></p>
+        </div>
+
+        <div class="compartir" id="compartir" hidden>
+          <label for="enlace-sala">Enlace para tu rival</label>
+          <div class="fila">
+            <input id="enlace-sala" type="text" readonly>
+            <button type="button" class="boton primario" id="boton-copiar-2">Copiar enlace</button>
+          </div>
+          <p class="nota">O dile el código <span class="codigo" id="compartir-codigo"></span> para que lo escriba en esta página.</p>
+        </div>
+
+        <div class="acciones" id="acciones" hidden></div>
+
+        <div class="planilla">
+          <div class="planilla-caja" id="caja-planilla">
+            <table>
+              <thead>
+                <tr><th scope="col">#</th><th scope="col">Blancas</th><th scope="col">Negras</th></tr>
+              </thead>
+              <tbody id="planilla"></tbody>
+            </table>
+            <p class="nota planilla-vacia" id="planilla-vacia">Aquí se anotan las jugadas.</p>
+          </div>
+        </div>
+
+        <button type="button" class="enlace salir" id="boton-salir">Salir al inicio</button>
+      </aside>
+    </section>
+  </main>
+
+  <div class="avisos" id="avisos" aria-live="polite"></div>
+
+  <script src="config.js"></script>
+  <script src="reglas.js"></script>
+  <script src="cliente.js"></script>
+</body>
+</html>

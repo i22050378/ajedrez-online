@@ -1,0 +1,895 @@
+/*
+ * estilos.css — Diseño del ajedrez en línea.
+ * El tablero está inspirado en la talavera poblana: azul cobalto y blanco porcelana.
+ */
+
+:root {
+  --tinta: #1d2433;
+  --tinta-suave: #475265;
+  --gris: #6b7685;
+  --linea: #d3d9e1;
+  --cal: #eef1f4;
+  --papel: #ffffff;
+  --cobalto: #2c5aa0;
+  --cobalto-oscuro: #1e3f73;
+  --porcelana: #e9edf2;
+  --azulejo: #5677b0;
+  --ocre: #e0a52b;
+  --verde: #2f7d4f;
+  --ladrillo: #b23a3a;
+
+  --fuente: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --fuente-codigo: "Atkinson Hyperlegible Mono", ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --fuente-piezas: "Segoe UI Symbol", "Noto Sans Symbols 2", "Noto Sans Symbols", "DejaVu Sans", "Apple Symbols", "Arial Unicode MS", sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--cal);
+  color: var(--tinta);
+  font-family: var(--fuente);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+p {
+  margin: 0;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ocre);
+  outline-offset: 2px;
+}
+
+.codigo {
+  font-family: var(--fuente-codigo);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+}
+
+/* ---------- Barra superior ---------- */
+
+.barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem clamp(1rem, 3vw, 2rem);
+  background: var(--papel);
+  border-bottom: 1px solid var(--linea);
+}
+
+.marca {
+  font-size: 1.125rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.conexion {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  color: var(--tinta-suave);
+}
+
+.punto {
+  display: inline-block;
+  flex: none;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  background: var(--linea);
+}
+
+.punto.verde {
+  background: var(--verde);
+}
+
+.punto.rojo {
+  background: var(--ladrillo);
+}
+
+.punto.ambar {
+  background: var(--ocre);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .conexion .punto.ambar {
+    animation: latir 1.2s ease-in-out infinite;
+  }
+}
+
+@keyframes latir {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+main {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: clamp(1rem, 3vw, 2rem);
+}
+
+/* ---------- Botones y campos ---------- */
+
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0.55rem 1.1rem;
+  border: 1.5px solid var(--tinta);
+  border-radius: 8px;
+  background: var(--papel);
+  color: var(--tinta);
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.boton:hover:not(:disabled) {
+  background: var(--cal);
+}
+
+.boton.primario {
+  background: var(--cobalto);
+  border-color: var(--cobalto);
+  color: #fff;
+}
+
+.boton.primario:hover:not(:disabled) {
+  background: var(--cobalto-oscuro);
+  border-color: var(--cobalto-oscuro);
+}
+
+.boton.peligro {
+  background: var(--ladrillo);
+  border-color: var(--ladrillo);
+  color: #fff;
+}
+
+.boton.chico {
+  min-height: 2.25rem;
+  padding: 0.35rem 0.8rem;
+  font-size: 0.875rem;
+}
+
+.boton:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.enlace {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cobalto);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+input[type="text"] {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.55rem 0.75rem;
+  border: 1.5px solid #b9c2ce;
+  border-radius: 8px;
+  background: var(--papel);
+}
+
+input[type="text"]:focus-visible {
+  outline-offset: 0;
+  border-color: var(--tinta);
+}
+
+label,
+legend {
+  font-weight: 600;
+}
+
+.nota {
+  font-size: 0.875rem;
+  color: var(--tinta-suave);
+}
+
+.error {
+  padding: 0.6rem 0.8rem;
+  border-left: 4px solid var(--ladrillo);
+  background: #f7e4e4;
+  color: #7a2121;
+}
+
+.fila {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.fila input {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ---------- Pantalla de inicio ---------- */
+
+.inicio {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(2rem, 6vw, 5rem);
+  min-height: calc(100vh - 9rem);
+}
+
+.inicio-contenido {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  max-width: 34rem;
+}
+
+.inicio h1 {
+  margin: 0;
+  font-size: clamp(1.9rem, 3.6vw, 2.6rem);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+}
+
+.intro {
+  max-width: 44ch;
+  font-size: 1.125rem;
+  color: var(--tinta-suave);
+}
+
+.invitacion {
+  padding: 0.75rem 1rem;
+  border-left: 5px solid var(--ocre);
+  background: #fbf1dc;
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  max-width: 22rem;
+}
+
+.formularios {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.formularios form {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.form-unirse {
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--linea);
+}
+
+.formularios.invitado .form-unirse {
+  order: -1;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.formularios.invitado .form-crear {
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--linea);
+}
+
+.form-unirse .fila {
+  width: min(100%, 22rem);
+}
+
+.form-unirse input {
+  text-transform: uppercase;
+}
+
+.colores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.colores legend {
+  margin-bottom: 0.4rem;
+  padding: 0;
+}
+
+.colores label {
+  position: relative;
+  padding: 0.45rem 1rem;
+  border: 1.5px solid #b9c2ce;
+  border-radius: 999px;
+  background: var(--papel);
+  cursor: pointer;
+}
+
+.colores input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.colores label:has(input:checked) {
+  border-color: var(--tinta);
+  background: var(--tinta);
+  color: #fff;
+}
+
+.colores label:has(input:focus-visible) {
+  outline: 3px solid var(--ocre);
+  outline-offset: 2px;
+}
+
+.inicio-tablero .marco {
+  width: min(100%, 30rem);
+  margin-left: auto;
+}
+
+/* ---------- Pantalla de la partida ---------- */
+
+.sala {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(17rem, 21rem);
+  align-items: start;
+  gap: clamp(1rem, 3vw, 2.5rem);
+}
+
+.columna-tablero {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: min(100%, max(18rem, calc(100vh - 14.5rem)), 42rem);
+  margin: 0 auto;
+}
+
+.jugador {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  padding: 0.4rem 0.75rem;
+  border-left: 5px solid transparent;
+}
+
+.jugador.le-toca {
+  border-left-color: var(--ocre);
+  background: #fbf1dc;
+}
+
+.ficha {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 1.5px solid var(--tinta);
+  border-radius: 50%;
+}
+
+.ficha.blanca {
+  background: #fff;
+}
+
+.ficha.negra {
+  background: var(--tinta);
+}
+
+.jugador .nombre {
+  overflow: hidden;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.jugador .color {
+  color: var(--gris);
+  font-size: 0.875rem;
+}
+
+.senal-caja {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-left: auto;
+  font-size: 0.875rem;
+  color: var(--tinta-suave);
+  white-space: nowrap;
+}
+
+/* ---------- Tablero ---------- */
+
+.marco {
+  position: relative;
+  padding: 10px;
+  border-radius: 6px;
+  background: var(--cobalto-oscuro);
+}
+
+.tablero {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  aspect-ratio: 1;
+  container-type: inline-size;
+  box-shadow: 0 0 0 1px rgba(233, 237, 242, 0.35);
+}
+
+.casilla {
+  position: relative;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  aspect-ratio: 1;
+  background: none;
+  appearance: none;
+  cursor: default;
+}
+
+.casilla.clara {
+  background: var(--porcelana);
+}
+
+.casilla.oscura {
+  background: var(--azulejo);
+}
+
+.casilla.jugable {
+  cursor: pointer;
+}
+
+.casilla:focus-visible {
+  z-index: 3;
+  outline: 3px solid var(--ocre);
+  outline-offset: -3px;
+}
+
+/* Resaltados (debajo de la pieza) */
+.casilla::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Última jugada: un marco ocre, para no ensuciar el azul de la talavera */
+.casilla.ultima::before {
+  box-shadow: inset 0 0 0 0.7cqw rgba(224, 165, 43, 0.95);
+}
+
+.casilla.seleccionada {
+  background: var(--ocre);
+}
+
+.casilla.jaque::before {
+  background: rgba(178, 58, 58, 0.32);
+  box-shadow: inset 0 0 0 0.7cqw var(--ladrillo);
+}
+
+.casilla.en-espera::before {
+  box-shadow: none;
+}
+
+/* Pistas de jugada (encima de la pieza) */
+.casilla.destino::after,
+.casilla.captura::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  border-radius: 50%;
+}
+
+.casilla.destino::after {
+  width: 30%;
+  height: 30%;
+  background: rgba(29, 36, 51, 0.3);
+}
+
+.casilla.captura::after {
+  inset: 3%;
+  box-shadow: inset 0 0 0 0.9cqw rgba(29, 36, 51, 0.38);
+}
+
+@media (hover: hover) {
+  .casilla.jugable:hover::before {
+    box-shadow: inset 0 0 0 0.45cqw rgba(224, 165, 43, 0.9);
+  }
+}
+
+.casilla.en-espera {
+  outline: 3px dashed var(--ocre);
+  outline-offset: -4px;
+}
+
+.casilla.en-espera .pieza {
+  opacity: 0.5;
+}
+
+.pieza {
+  position: relative;
+  z-index: 1;
+  font-family: var(--fuente-piezas);
+  font-size: 9.6cqw;
+  line-height: 1;
+  pointer-events: none;
+  user-select: none;
+}
+
+.pieza.blanca {
+  color: #fff;
+  -webkit-text-stroke: 0.2cqw var(--tinta);
+  paint-order: stroke fill;
+  text-shadow: 0 0.35cqw 0 rgba(29, 36, 51, 0.28);
+}
+
+.pieza.negra {
+  color: var(--tinta);
+  -webkit-text-stroke: 0.08cqw rgba(255, 255, 255, 0.6);
+  paint-order: stroke fill;
+}
+
+.coord {
+  position: absolute;
+  font-size: 2.3cqw;
+  font-weight: 800;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.coord.fila {
+  top: 5%;
+  left: 6%;
+}
+
+.coord.columna {
+  right: 6%;
+  bottom: 5%;
+}
+
+.casilla.clara .coord {
+  color: var(--azulejo);
+}
+
+.casilla.oscura .coord {
+  color: var(--porcelana);
+}
+
+/* Capas sobre el tablero */
+.cubierta,
+.coronacion {
+  position: absolute;
+  inset: 10px;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+}
+
+.cubierta {
+  background: rgba(238, 241, 244, 0.86);
+}
+
+.cubierta-tarjeta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  max-width: 30ch;
+  text-align: center;
+}
+
+.cubierta-titulo {
+  font-size: 1.375rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.cubierta-detalle {
+  color: var(--tinta-suave);
+}
+
+.cubierta.cargando .cubierta-titulo::before {
+  content: "";
+  display: block;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin: 0 auto 0.75rem;
+  border: 4px solid var(--linea);
+  border-top-color: var(--cobalto);
+  border-radius: 50%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cubierta.cargando .cubierta-titulo::before {
+    animation: girar 0.9s linear infinite;
+  }
+}
+
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.coronacion {
+  background: rgba(29, 36, 51, 0.6);
+}
+
+.coronacion-tarjeta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  border-radius: 8px;
+  background: var(--papel);
+  text-align: center;
+}
+
+.coronacion-tarjeta p {
+  font-weight: 800;
+}
+
+.opciones-coronacion {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.opcion-coronacion {
+  display: grid;
+  place-items: center;
+  width: 4rem;
+  height: 4rem;
+  padding: 0;
+  border: 1.5px solid var(--linea);
+  border-radius: 8px;
+  background: var(--azulejo);
+  cursor: pointer;
+}
+
+.opcion-coronacion:hover {
+  border-color: var(--tinta);
+}
+
+.opcion-coronacion .pieza {
+  font-size: 2.9rem;
+}
+
+.opcion-coronacion .pieza.blanca {
+  -webkit-text-stroke: 1.2px var(--tinta);
+  text-shadow: none;
+}
+
+.opcion-coronacion .pieza.negra {
+  -webkit-text-stroke: 0.6px rgba(255, 255, 255, 0.7);
+}
+
+/* ---------- Panel lateral ---------- */
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding-top: 2.75rem;
+}
+
+.sala-encabezado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  color: var(--tinta-suave);
+}
+
+.sala-encabezado .codigo {
+  color: var(--tinta);
+  font-size: 1.125rem;
+}
+
+.estado-partida {
+  padding: 0.9rem 1rem;
+  border-left: 5px solid var(--linea);
+  background: var(--papel);
+}
+
+.estado-partida[data-tono="turno"] {
+  border-left-color: var(--ocre);
+}
+
+.estado-partida[data-tono="problema"] {
+  border-left-color: var(--ladrillo);
+}
+
+.estado-partida[data-tono="final"] {
+  border-left-color: var(--cobalto);
+}
+
+.estado-titulo {
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.estado-detalle {
+  margin-top: 0.3rem;
+  color: var(--tinta-suave);
+}
+
+.compartir {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.compartir input {
+  font-size: 0.875rem;
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.accion-texto {
+  flex-basis: 100%;
+  font-weight: 600;
+}
+
+.planilla-caja {
+  max-height: 17rem;
+  overflow-y: auto;
+  border-top: 2px solid var(--tinta);
+}
+
+.planilla table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.planilla th {
+  position: sticky;
+  top: 0;
+  padding: 0.45rem 0.6rem;
+  background: var(--cal);
+  color: var(--gris);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-align: left;
+}
+
+.planilla td {
+  padding: 0.3rem 0.6rem;
+  border-bottom: 1px solid var(--linea);
+}
+
+.planilla td.numero {
+  width: 2.75rem;
+  color: var(--gris);
+}
+
+.planilla td.en-espera {
+  color: var(--gris);
+  font-style: italic;
+}
+
+.planilla-vacia {
+  padding: 0.6rem;
+}
+
+.salir {
+  align-self: flex-start;
+}
+
+/* ---------- Avisos ---------- */
+
+.avisos {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: min(calc(100vw - 2.5rem), 24rem);
+  pointer-events: none;
+}
+
+.aviso {
+  padding: 0.75rem 1rem;
+  border-left: 5px solid var(--cobalto);
+  background: var(--tinta);
+  color: #fff;
+  box-shadow: 0 8px 24px rgba(29, 36, 51, 0.25);
+}
+
+.aviso.alerta {
+  border-left-color: var(--ocre);
+}
+
+.aviso.error {
+  border-left-color: var(--ladrillo);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .aviso {
+    animation: aparecer 0.18s ease-out;
+  }
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* ---------- Pantallas angostas ---------- */
+
+@media (max-width: 900px) {
+  .sala {
+    grid-template-columns: 1fr;
+  }
+
+  .columna-tablero {
+    width: min(100%, 42rem);
+  }
+
+  .panel {
+    padding-top: 0;
+  }
+}
+
+@media (max-width: 760px) {
+  .inicio {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+
+  .inicio-tablero {
+    display: none;
+  }
+}
+
+@media (max-width: 420px) {
+  .jugador .color {
+    display: none;
+  }
+}
